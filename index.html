@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Last Chance – Multiplayer Game</title>
+<style>
+body { font-family: Arial, sans-serif; background: #111; color: #eee; text-align: center; padding: 40px; }
+button { padding: 12px 20px; margin: 10px; font-size: 1rem; border-radius: 8px; border: none; cursor: pointer; background: #e50914; color: #fff; }
+button:hover { background: #ff1c26; }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<h1>The Last Chance</h1>
+<p>3 Player Game – Escape by finding real keys</p>
+
+<div id="roleSelection">
+  <h2>Choose Your Role</h2>
+  <button onclick="chooseRole('host')">Host</button>
+  <button onclick="chooseRole('player')">Player</button>
+</div>
+
+<div id="gameSection" class="hidden">
+  <h2>Room: <span id="roomDisplay">Not joined</span></h2>
+  <input type="text" id="roomInput" placeholder="Enter room code">
+  <button onclick="joinRoom()">Join</button>
+  <button onclick="generateRoom()">Generate Room</button>
+
+  <div id="hostControls" class="hidden">
+    <h2>Host Controls</h2>
+    <button onclick="assignKeys()">Assign Keys</button>
+    <div id="keys"></div>
+    <button onclick="generateClues()">Generate Clues</button>
+    <div id="clues"></div>
+  </div>
+</div>
+
+<script>
+// Placeholder functions for now
+function chooseRole(r){ document.getElementById('roleSelection').classList.add('hidden'); document.getElementById('gameSection').classList.remove('hidden'); if(r==='player') document.getElementById('hostControls').classList.add('hidden'); }
+function joinRoom(){ alert("Join Room clicked"); }
+function generateRoom(){ alert("Generate Room clicked"); }
+function assignKeys(){ alert("Assign Keys clicked"); }
+function generateClues(){ alert("Generate Clues clicked"); }
+</script>
+
+</body>
+  </html>
