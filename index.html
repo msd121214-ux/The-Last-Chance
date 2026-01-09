@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Last Chance – Multiplayer Game</title>
 <style>
-body { font-family: Arial, sans-serif; background: #111; color: #eee; text-align: center; padding: 40px; }
-button { padding: 12px 20px; margin: 10px; font-size: 1rem; border-radius: 8px; border: none; cursor: pointer; background: #e50914; color: #fff; }
-button:hover { background: #ff1c26; }
-.hidden { display: none; }
+body { font-family: Arial; background:#111; color:#eee; text-align:center; padding:40px; }
+button { padding:12px 20px; margin:10px; font-size:1rem; border-radius:8px; border:none; cursor:pointer; background:#e50914; color:#fff; }
+button:hover { background:#ff1c26; }
+.hidden { display:none; }
+input { padding:8px; width:70%; margin:5px; border-radius:6px; border:none; }
+.clue { background:#222; padding:10px; margin:5px; border-radius:6px; }
 </style>
 </head>
 <body>
 
 <h1>The Last Chance</h1>
-<p>3 Player Game – Escape by finding real keys</p>
-
 <div id="roleSelection">
   <h2>Choose Your Role</h2>
   <button onclick="chooseRole('host')">Host</button>
@@ -23,28 +23,92 @@ button:hover { background: #ff1c26; }
 </div>
 
 <div id="gameSection" class="hidden">
-  <h2>Room: <span id="roomDisplay">Not joined</span></h2>
+  <h2>Room: <span id="roomDisplay">None</span></h2>
   <input type="text" id="roomInput" placeholder="Enter room code">
-  <button onclick="joinRoom()">Join</button>
-  <button onclick="generateRoom()">Generate Room</button>
+  <button onclick="joinRoom()">Join Room</button>
+  <button onclick="generateRoom()">Create Room</button>
 
   <div id="hostControls" class="hidden">
     <h2>Host Controls</h2>
     <button onclick="assignKeys()">Assign Keys</button>
-    <div id="keys"></div>
+    <div id="keys" class="clue"></div>
     <button onclick="generateClues()">Generate Clues</button>
-    <div id="clues"></div>
+    <div id="clues" class="clue"></div>
   </div>
 </div>
 
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+
 <script>
-// Placeholder functions for now
-function chooseRole(r){ document.getElementById('roleSelection').classList.add('hidden'); document.getElementById('gameSection').classList.remove('hidden'); if(r==='player') document.getElementById('hostControls').classList.add('hidden'); }
-function joinRoom(){ alert("Join Room clicked"); }
-function generateRoom(){ alert("Generate Room clicked"); }
-function assignKeys(){ alert("Assign Keys clicked"); }
-function generateClues(){ alert("Generate Clues clicked"); }
+const firebaseConfig = {
+  apiKey: "AIzaSyAD-EKjCqy7CB2X4XnBqaKAjX7HkRsq3gA",
+  authDomain: "the-last-chance-f073c.firebaseapp.com",
+  databaseURL: "https://the-last-chance-f073c-default-rtdb.firebaseio.com",
+  projectId: "the-last-chance-f073c",
+  storageBucket: "the-last-chance-f073c.firebasestorage.app",
+  messagingSenderId: "154401219818",
+  appId: "1:154401219818:web:4c446d9266a97f761e6393"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// Game logic
+let role = '';
+let room = '';
+
+function chooseRole(r){
+  role = r;
+  document.getElementById('roleSelection').classList.add('hidden');
+  document.getElementById('gameSection').classList.remove('hidden');
+  if(role==='player') document.getElementById('hostControls').classList.add('hidden');
+}
+
+function generateRoom(){
+  room = 'ROOM-'+Math.floor(Math.random()*9000+1000);
+  document.getElementById('roomDisplay').textContent = room;
+  db.ref('rooms/'+room).set({ keys: null, clues: null });
+  alert('Room created: '+room);
+}
+
+function joinRoom(){
+  const r = document.getElementById('roomInput').value.trim();
+  if(!r) return alert('Enter a room code');
+  room = r;
+  document.getElementById('roomDisplay').textContent = room;
+  alert('Joined room: '+room);
+}
+
+function assignKeys(){
+  if(!room) return alert('Create or join a room first');
+  const keys = ['REAL','REAL','FAKE'].sort(()=>Math.random()-0.5);
+  db.ref('rooms/'+room+'/keys').set(keys);
+}
+
+function generateClues(){
+  if(!room) return alert('Create or join a room first');
+  const clues = [
+    'Player B’s key is NOT fake.',
+    'At least one of Player A or C has a fake key.',
+    'Exactly one key is fake.',
+    'If Player C’s key is real, Player A’s is fake.',
+    'Player A’s key is not fake.',
+    'If Player B’s key is fake, all players lose.'
+  ].sort(()=>Math.random()-0.5);
+  db.ref('rooms/'+room+'/clues').set([clues[0],clues[1],clues[2]]);
+}
+
+// Listen for real-time updates
+db.ref('rooms').on('value', snapshot=>{
+  if(!room) return;
+  const data = snapshot.val();
+  if(data && data[room]){
+    if(data[room].keys) document.getElementById('keys').innerHTML = 'Player A: '+data[room].keys[0]+'<br>Player B: '+data[room].keys[1]+'<br>Player C: '+data[room].keys[2];
+    if(data[room].clues) document.getElementById('clues').innerHTML = '<div class="clue">Player A: '+data[room].clues[0]+'</div><div class="clue">Player B: '+data[room].clues[1]+'</div><div class="clue">Player C: '+data[room].clues[2]+'</div>';
+  }
+});
 </script>
 
 </body>
-  </html>
+</html>
